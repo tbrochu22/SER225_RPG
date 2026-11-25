@@ -5,6 +5,7 @@ import Engine.GraphicsHandler;
 import Engine.Screen;
 import Screens.ControlsScreen;
 import Screens.CreditsScreen;
+import Screens.IntroScreen;
 import Screens.MenuScreen;
 import Screens.PlayLevelScreen;
 
@@ -44,6 +45,9 @@ public class ScreenCoordinator extends Screen {
 				switch(gameState) {
 					case MENU:
 						currentScreen = new MenuScreen(this);
+						break;
+					case INTRO:
+						currentScreen = new IntroScreen(this);
 						break;
 					case LEVEL:
 						currentScreen = new PlayLevelScreen(this);

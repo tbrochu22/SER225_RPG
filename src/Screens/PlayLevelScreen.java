@@ -114,6 +114,10 @@ public class PlayLevelScreen extends Screen implements GameListener {
         this.screenCoordinator = screenCoordinator;
     }
 
+    public Map getMap() {
+        return map;
+    }
+
     public void initialize() {
         // setup state
         flagManager = new FlagManager();

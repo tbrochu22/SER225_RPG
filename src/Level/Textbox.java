@@ -7,6 +7,7 @@ import Engine.Keyboard;
 import SpriteFont.SpriteFont;
 
 import java.awt.*;
+import java.awt.font.FontRenderContext;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -48,11 +49,15 @@ public class Textbox {
     // core vars that make textbox work
     private Queue<TextboxItem> textQueue;
     private TextboxItem currentTextItem;
+    private String currentText;
     protected int selectedOptionIndex = 0;
     private SpriteFont text = null;
     private ArrayList<SpriteFont> options = null;
     private KeyLocker keyLocker = new KeyLocker();
     private Key interactKey = Key.SPACE;
+    private static final Font TEXT_FONT = new Font("Arial", Font.PLAIN, 30);
+    private static final FontRenderContext FONT_RENDER_CONTEXT =
+            new FontRenderContext(null, true, true);
 
     private Map map;
     private boolean forceLeftSide = false;
@@ -103,6 +108,7 @@ public class Textbox {
     public void clear() {
         textQueue.clear();
         currentTextItem = null;
+        currentText = null;
         text = null;
         options = null;
         selectedOptionIndex = 0;
@@ -120,7 +126,7 @@ public class Textbox {
             int fontY = !map.getCamera().isAtBottomOfMap() ? fontBottomY : fontTopY;
   
             // create text spritefont that will be drawn in textbox
-            text = new SpriteFont(currentTextItem.getText(), fontX, fontY, "Arial", 30, Color.black);
+            text = new SpriteFont(currentText, fontX, fontY, "Arial", 30, Color.black);
 
             // if there are options associated with this text item, prepare option spritefont text to be drawn in options textbox
             if (currentTextItem.getOptions() != null) {
@@ -190,14 +196,13 @@ public class Textbox {
         }
 
         String textToMeasure = currentTextItem.getText();
-        String[] lines = textToMeasure.split("\\n");
+        String[] lines = textToMeasure.split("\\n", -1);
         int longestLineLength = 0;
         for (String line : lines) {
             longestLineLength = Math.max(longestLineLength, line.length());
         }
 
         int estimatedWidth = Math.max(200, longestLineLength * 13 + 60);
-        int estimatedHeight = Math.max(100, lines.length * 30 + 40);
 
         optionWidth = 92;
         optionHeight = 100;
@@ -225,7 +230,65 @@ public class Textbox {
             width = Math.min(Math.max(estimatedWidth, 200), screenWidth - 80);
         }
 
+        int maxTextWidth = width - (fontX - x) - 15;
+        currentText = wrapText(textToMeasure, maxTextWidth);
+        int wrappedLineCount = currentText.split("\\n", -1).length;
+        int estimatedHeight = Math.max(100, wrappedLineCount * 30 + 40);
         height = Math.min(Math.max(estimatedHeight, 100), screenHeight - 180);
+    }
+
+    private String wrapText(String text, int maxWidth) {
+        ArrayList<String> wrappedLines = new ArrayList<>();
+        for (String paragraph : text.split("\\n", -1)) {
+            StringBuilder line = new StringBuilder();
+            for (String originalWord : paragraph.trim().split("\\s+")) {
+                if (originalWord.isEmpty()) {
+                    continue;
+                }
+
+                String word = originalWord;
+                if (line.length() > 0
+                        && textWidth(line + " " + word) > maxWidth) {
+                    wrappedLines.add(line.toString());
+                    line.setLength(0);
+                }
+
+                while (textWidth(word) > maxWidth) {
+                    if (line.length() > 0) {
+                        wrappedLines.add(line.toString());
+                        line.setLength(0);
+                    }
+
+                    int splitIndex = 0;
+                    while (splitIndex < word.length()) {
+                        int nextIndex = splitIndex + Character.charCount(
+                                word.codePointAt(splitIndex));
+                        if (textWidth(word.substring(0, nextIndex)) > maxWidth) {
+                            break;
+                        }
+                        splitIndex = nextIndex;
+                    }
+
+                    if (splitIndex == 0) {
+                        splitIndex = Character.charCount(word.codePointAt(0));
+                    }
+                    wrappedLines.add(word.substring(0, splitIndex));
+                    word = word.substring(splitIndex);
+                }
+
+                if (line.length() > 0) {
+                    line.append(' ');
+                }
+                line.append(word);
+            }
+            wrappedLines.add(line.toString());
+        }
+
+        return String.join("\n", wrappedLines);
+    }
+
+    private double textWidth(String value) {
+        return TEXT_FONT.getStringBounds(value, FONT_RENDER_CONTEXT).getWidth();
     }
 
     public void draw(GraphicsHandler graphicsHandler) {

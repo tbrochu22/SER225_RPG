@@ -24,10 +24,11 @@ public class Boss3Script extends Script {
 
         scriptActions.add(new TextboxScriptAction() {{
             addText("Well well well. Look what we have here...");
+            addText("The weakling has decided to step up to the plate and challenge me!")
             addText("You cannot stand against my power!");
-            addText("I will rule this world!");
-            addText("And devour all who oppose me!");
+            addText("I will rule this world and devour all who oppose me!");
             addText("Starting with you!");
+            addText("Just as I did with your parents!");
         }});
 
         // unlock the player before cutting away so they aren't frozen when control returns to the map

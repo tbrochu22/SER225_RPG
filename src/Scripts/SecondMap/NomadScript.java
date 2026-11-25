@@ -22,6 +22,14 @@ public class NomadScript extends Script {
             addText("Ah, a traveler! You made it past the slime?");
             addText("Careful down this path.");
             addText("Something big and red lurks at the end of it.");
+            addText("...");
+            addText("Hm? What's that?");
+            addText("I look like someone you know?");
+            addText("Haha I get that a lot.");
+            addText("Must be a complete coincidence.");
+            addText("Or maybe the developers were just reusing sprites.");
+            addText("I don't know I'm just an NPC");
+            addText("Anyway, good luck on the next boss!");
         }});
 
         scriptActions.add(new UnlockPlayerScriptAction());
