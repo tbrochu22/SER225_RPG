@@ -18,6 +18,27 @@ public class MageScript extends Script {
         scriptActions.add(new NPCFacePlayerScriptAction());
 
         scriptActions.add(new ConditionalScriptAction() {{
+            //Stage 6 - the Mage has been beaten
+            addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
+            addRequirement(new FlagRequirement("hasBeatenMage", true));
+            addScriptAction(new TextboxScriptAction() {{
+            addText("You have mastered every technique I know.");
+            addText("The path is yours, traveler.");
+            }});
+            }});
+            //Stage 5 - every move is unlocked, so the Mage challenges the player
+            // PlayLevelScreen watches for "mageFightRequested" and starts the fight once this textbox closes
+            // (losing just sends the player back to the start, and talking to the Mage again re-offers the fight)
+            addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
+            addRequirement(new FlagRequirement("MageBossUnlocked", true));
+            addRequirement(new FlagRequirement("hasBeatenMage", false));
+            addScriptAction(new TextboxScriptAction() {{
+            addText("You have collected every technique on this journey.");
+            addText("Impressive... but a true master must be tested.");
+            addText("Show me everything you have learned!");
+            }});
+            addScriptAction(new ChangeFlagScriptAction("mageFightRequested", true));
+            }});
             //Stage 4
             addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
             addRequirement(new FlagRequirement("killQuestComplete", true));

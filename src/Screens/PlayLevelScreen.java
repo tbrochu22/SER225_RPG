@@ -21,6 +21,9 @@ import Battle.electricBite;
 import Battle.OmniChant;
 import Battle.Worldfire;
 import Engine.GraphicsHandler;
+import Engine.Key;
+import Engine.KeyLocker;
+import Engine.Keyboard;
 import Engine.Screen;
 import EnhancedMapTiles.Rflower;
 import Game.GameState;
@@ -109,6 +112,24 @@ public class PlayLevelScreen extends Screen implements GameListener {
     // which boss the current/last boss fight is against (1 = slime on the rocky path, 2 = octopus in the desert)
     protected int currentBoss;
 
+    // ---------------- final cutscene (plays after King Slime, the last boss on map 3) ----------------
+    // when the last line is done, a menu offers "Continue Playing" or "Exit to Main Menu"
+    private static final String[] FINAL_MENU_OPTIONS = { "Continue Playing", "Exit to Main Menu" };
+    protected boolean finalMenuOpen = false;
+    protected int finalMenuIndex = 0;
+    protected KeyLocker finalMenuKeyLocker = new KeyLocker();
+    private static final String[] FINAL_CUTSCENE_LINES = {
+            "The King Slime collapses into the cave floor.",
+            "The rumbling stops, and the volcano falls quiet.",
+            "Every technique you collected carried you here.",
+            "Your journey is over... for now.",
+            "THE END"
+    };
+    private static final int CUTSCENE_FADE_FRAMES = 90;     // fade to black at the start
+    private static final int CUTSCENE_LINE_FRAMES = 210;    // 3.5 seconds per line at 60 fps
+    private static final int CUTSCENE_TEXT_FADE_FRAMES = 40;
+    protected int finalCutsceneFrame = 0;
+
     public PlayLevelScreen(ScreenCoordinator screenCoordinator) {
         this.screenCoordinator = screenCoordinator;
     }
@@ -140,7 +161,16 @@ public class PlayLevelScreen extends Screen implements GameListener {
         flagManager.addFlag("killQuestComplete", false);
         roamingEnemiesDefeated = 0;
 
-        flagManager.addFlag("impRaceStarted", false);   // the imp has explained the race at least once
+        // mage boss: MageBossUnlocked is set once all 9 moves are collected, the Mage's script sets mageFightRequested to start the fight
+        flagManager.addFlag("MageBossUnlocked", false);
+        flagManager.addFlag("mageFightRequested", false);
+        flagManager.addFlag("hasBeatenMage", false);
+        flagManager.addFlag("mageWinPending", false);
+        flagManager.addFlag("finalCutscenePending", false);   // set when King Slime falls, starts the final cutscene once his textbox closes
+        flagManager.addFlag("finalCutscenePlayed", false);
+        finalCutsceneFrame = 0;
+
+        flagManager.addFlag("impRaceStarted", false);  // the imp has explained the race at least once
         flagManager.addFlag("impRaceRunning", false);   // set by the imp's script to start the timer
         flagManager.addFlag("impRaceWon", false);
         raceActive = false;
@@ -216,6 +246,8 @@ public class PlayLevelScreen extends Screen implements GameListener {
         slimeBossScreen = new BossScreen(this, "Slimeboss", "Boss1.png", new Move[] {new Slimeball(), new Growl(), new VampBite(), new Scratch()}, boss1hp, boss1attack, boss1exp);
         slimeBossScreen2 = new BossScreen(this, "Raging Slime", "Boss2.png", new Move[] {new Haymaker(), new Roar(), new VampBite(), new Slimeball()}, boss2hp, boss2attack, boss2exp);
         mageBossScreen = new BossScreen(this, "Mage", "Mage.png", new Move[] {new Worldfire(), new Haymaker(), new OmniChant(), new VampBite()}, boss4hp, boss4attack, boss4exp);
+        // final boss: moves from the earlier bosses (Slimeball from Boss1, Haymaker from Boss2) + CureWounds,
+        // and OmniChant as the placeholder for the new move (swap in the real one when it's made)
         slimeBossScreen3 = new BossScreen(this, "King Slime", "Boss3.png", new Move[] {new Slimeball(), new Haymaker(), new OmniChant(), new CureWounds()}, boss3hp, boss3attack, boss3exp);
         sandScorpionScreen = new BossScreen(this, "Sand Scorpion", "SandScorpion.png", new Move[] {new Scratch(), new electricBite(), new Bite(), new Brace()}, 130, 13, 100);
         desertCobraScreen = new BossScreen(this, "Desert Cobra", "DesertCobra.png", new Move[] {new Growl(), new VigorUp(), new Slash(), new Taunt()}, 175, 18, 140);
@@ -238,6 +270,8 @@ public class PlayLevelScreen extends Screen implements GameListener {
                 if (playLevelScreenState == PlayLevelScreenState.RUNNING) {
                 map.update(player);
                 updateImpRace();
+                countUnlockedMoves();   // sets MageBossUnlocked as soon as every move is collected, on any map
+                checkForMageFight();
                 checkForRoamingEnemyContact();
             if (playLevelScreenState == PlayLevelScreenState.RUNNING) {
                 encounterChance();
@@ -258,6 +292,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
                 break;
             case SWAP_MOVES:
                 swapMovesScreen.update();
+                break;
+            case FINAL_CUTSCENE:
+                updateFinalCutscene();
                 break;
         }
     }
@@ -280,6 +317,27 @@ public class PlayLevelScreen extends Screen implements GameListener {
             return;
         }
     }
+    }
+
+    // starts the Mage fight once his script has asked for it and his textbox has closed
+    // also ends the game after the victory text if the Mage was just beaten
+    private void checkForMageFight() {
+        if (map.getTextbox().isActive()) {
+            return;
+        }
+        if (flagManager.isFlagSet("mageFightRequested")) {
+            flagManager.unsetFlag("mageFightRequested");
+            currentBoss = 4;
+            currentRoamingEnemy = null;
+            startBossFight(mageBossScreen);
+            MusicPlayer.playMusic("src/music/battle-music.wav");
+        } else if (flagManager.isFlagSet("finalCutscenePending")) {
+            flagManager.unsetFlag("finalCutscenePending");
+            startFinalCutscene();
+        } else if (flagManager.isFlagSet("mageWinPending")) {
+            flagManager.unsetFlag("mageWinPending");
+            onWin();
+        }
     }
 
     private BossScreen getBattleScreenFor(String enemyName) {
@@ -347,6 +405,10 @@ public class PlayLevelScreen extends Screen implements GameListener {
             case SWAP_MOVES:
                 swapMovesScreen.draw(graphicsHandler);
                 break;
+            case FINAL_CUTSCENE:
+                map.draw(player, graphicsHandler);
+                drawFinalCutscene(graphicsHandler);
+                break;
         }
     }
 
@@ -373,7 +435,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
             }else if (currentBoss == 3) {
                 onBoss3Defeated();
             }else if (currentBoss == 4) {
-                //mageDefeated();
+                onMageDefeated();
             }
         }
         returnFromEncounter(playerLost);
@@ -492,6 +554,127 @@ public class PlayLevelScreen extends Screen implements GameListener {
             map.getTextbox().addText("You can now use " + new OmniChant().getName()
                      + " as a new move in battle!");
             map.getTextbox().addText("Use 'E' to open the menu and equip it!");
+            map.getTextbox().setIsActive(true);
+            player.lock();
+            // final cutscene plays as soon as the textbox above closes (see checkForMageFight)
+            flagManager.setFlag("finalCutscenePending");
+        }
+    }
+
+    // ---------------- final cutscene ----------------
+
+    private void startFinalCutscene() {
+        finalCutsceneFrame = 0;
+        finalMenuOpen = false;
+        finalMenuIndex = 0;
+        flagManager.setFlag("finalCutscenePlayed");
+        playLevelScreenState = PlayLevelScreenState.FINAL_CUTSCENE;
+    }
+
+    // advances the cutscene one frame; once the last line is done, opens the continue / exit menu
+    private void updateFinalCutscene() {
+        int total = CUTSCENE_FADE_FRAMES + FINAL_CUTSCENE_LINES.length * CUTSCENE_LINE_FRAMES;
+        if (!finalMenuOpen) {
+            finalCutsceneFrame++;
+            if (finalCutsceneFrame >= total) {
+                finalMenuOpen = true;
+                // lock the keys so one that is still held down from the cutscene can't pick an option right away
+                finalMenuKeyLocker.lockKey(Key.UP);
+                finalMenuKeyLocker.lockKey(Key.DOWN);
+                finalMenuKeyLocker.lockKey(Key.W);
+                finalMenuKeyLocker.lockKey(Key.S);
+                finalMenuKeyLocker.lockKey(Key.ENTER);
+                finalMenuKeyLocker.lockKey(Key.SPACE);
+            }
+            return;
+        }
+
+        // keys unlock once released, so each press only counts once
+        Key[] menuKeys = { Key.UP, Key.DOWN, Key.W, Key.S, Key.ENTER, Key.SPACE };
+        for (Key key : menuKeys) {
+            if (Keyboard.isKeyUp(key)) {
+                finalMenuKeyLocker.unlockKey(key);
+            }
+        }
+
+        if (pressedOnce(Key.UP) || pressedOnce(Key.W)) {
+            finalMenuIndex = (finalMenuIndex + FINAL_MENU_OPTIONS.length - 1) % FINAL_MENU_OPTIONS.length;
+        } else if (pressedOnce(Key.DOWN) || pressedOnce(Key.S)) {
+            finalMenuIndex = (finalMenuIndex + 1) % FINAL_MENU_OPTIONS.length;
+        } else if (pressedOnce(Key.ENTER) || pressedOnce(Key.SPACE)) {
+            if (finalMenuIndex == 0) {
+                // continue playing: back to the cave, free to explore (or go fight the Mage)
+                finalMenuOpen = false;
+                player.unlock();
+                playMapMusic();
+                playLevelScreenState = PlayLevelScreenState.RUNNING;
+            } else {
+                goBackToMenu();
+            }
+        }
+    }
+
+    // true the first frame a key is pressed (then locked until it's released)
+    private boolean pressedOnce(Key key) {
+        if (Keyboard.isKeyDown(key) && !finalMenuKeyLocker.isKeyLocked(key)) {
+            finalMenuKeyLocker.lockKey(key);
+            return true;
+        }
+        return false;
+    }
+
+    // fades the map to black, then shows each line of text centered on the screen, fading in one at a time
+    private void drawFinalCutscene(GraphicsHandler graphicsHandler) {
+        int width = Engine.Config.GAME_WINDOW_WIDTH;
+        int height = Engine.Config.GAME_WINDOW_HEIGHT;
+
+        int fadeAlpha = Math.min(255, finalCutsceneFrame * 255 / CUTSCENE_FADE_FRAMES);
+        graphicsHandler.drawFilledRectangle(0, 0, width, height, new Color(0, 0, 0, fadeAlpha));
+        if (finalCutsceneFrame < CUTSCENE_FADE_FRAMES) {
+            return;
+        }
+
+        // once the story is over, "THE END" stays up with the menu underneath it
+        if (finalMenuOpen) {
+            drawCentered(graphicsHandler, "THE END", new Font("Arial", Font.BOLD, 48), height / 2 - 30,
+                    Color.white, Color.black);
+            Font optionFont = new Font("Arial", Font.BOLD, 26);
+            for (int i = 0; i < FINAL_MENU_OPTIONS.length; i++) {
+                boolean selected = i == finalMenuIndex;
+                String label = selected ? "> " + FINAL_MENU_OPTIONS[i] + " <" : FINAL_MENU_OPTIONS[i];
+                drawCentered(graphicsHandler, label, optionFont, height / 2 + 30 + i * 44,
+                        selected ? new Color(255, 215, 0) : new Color(200, 200, 200), Color.black);
+            }
+            return;
+        }
+
+        int textFrame = finalCutsceneFrame - CUTSCENE_FADE_FRAMES;
+        int lineIndex = Math.min(textFrame / CUTSCENE_LINE_FRAMES, FINAL_CUTSCENE_LINES.length - 1);
+        int frameInLine = textFrame - lineIndex * CUTSCENE_LINE_FRAMES;
+        int textAlpha = Math.min(255, frameInLine * 255 / CUTSCENE_TEXT_FADE_FRAMES);
+
+        boolean isTitle = lineIndex == FINAL_CUTSCENE_LINES.length - 1;
+        Font font = new Font("Arial", Font.BOLD, isTitle ? 48 : 26);
+        drawCentered(graphicsHandler, FINAL_CUTSCENE_LINES[lineIndex], font, height / 2,
+                new Color(255, 255, 255, textAlpha), new Color(0, 0, 0, textAlpha));
+    }
+
+    // draws a line of text horizontally centered on the screen, with its baseline at y
+    private void drawCentered(GraphicsHandler graphicsHandler, String text, Font font, int y, Color color, Color outline) {
+        // measure the text so it can be centered
+        java.awt.image.BufferedImage scratch = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        int textWidth = scratch.getGraphics().getFontMetrics(font).stringWidth(text);
+        graphicsHandler.drawStringWithOutline(text, (Engine.Config.GAME_WINDOW_WIDTH - textWidth) / 2, y, font, color, outline, 2f);
+    }
+
+    // marks the Mage as beaten, shows the victory text, then (once the text closes) ends the game
+    // the player keeps exploring afterwards (nothing ends the game anymore)
+    public void onMageDefeated() {
+        if (!flagManager.isFlagSet("hasBeatenMage")) {
+            flagManager.setFlag("hasBeatenMage");
+            map.getTextbox().addText("The Mage lowers his staff and smiles.");
+            map.getTextbox().addText("\"You have truly mastered every technique.\"");
+            map.getTextbox().addText("\"Go forth, hero. The land is safe in your hands.\"");
             map.getTextbox().setIsActive(true);
             player.lock();
         }
@@ -792,7 +975,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
     // This enum represents the different states this screen can be in
     private enum PlayLevelScreenState {
-        RUNNING, LEVEL_COMPLETED, ENCOUNTER, CUTAWAY, SWAP_MOVES
+        RUNNING, LEVEL_COMPLETED, ENCOUNTER, CUTAWAY, SWAP_MOVES, FINAL_CUTSCENE
     }
 
     public void returnFromEncounter(boolean playerLost){
