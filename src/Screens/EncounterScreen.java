@@ -1,13 +1,22 @@
 package Screens;
 
-import Battle.Move;
+import Battle.Bite;
+import Battle.Brace;
+import Battle.Growl;
+import Battle.Hawkeye;
 import Battle.Haymaker;
+import Battle.Honeycomb;
+import Battle.Move;
+import Battle.Roar;
+import Battle.Scratch;
+import Battle.electricBite;
 import Engine.*;
+import Level.Player;
+import Music.SoundEffectPlayer;
 import SpriteFont.SpriteFont;
 import java.awt.*;
-import java.util.Random;
 import java.awt.image.BufferedImage;
-import Level.Player;
+import java.util.Random;
 
 // This class is for the encounter screen
 public class EncounterScreen extends Screen {
@@ -123,6 +132,26 @@ public class EncounterScreen extends Screen {
         }
         startAnimation(move, playerAttacking);
 
+        // Play attack sound when the Knight attacks by Slash
+        if (playerAttacking && move.getName().equals("Slash")) {
+            SoundEffectPlayer.playSound("src/Music/sword-slash.wav");
+        }
+
+        // Play attack sound when the Knight attacks by Blinding Lights
+        if (playerAttacking && move.getName().equals("Blinding Light")) {
+            SoundEffectPlayer.playSound("src/Music/ahh.wav");
+        }
+
+        // Play sound when the Knight Cure Wounds
+        if (playerAttacking && move.getName().equals("Cure Wounds")) {
+            SoundEffectPlayer.playSound("src/Music/power-up-sfx.wav");
+        }
+
+        // Play sound when the Knight Cure Wounds
+        if (playerAttacking && move.getName().equals("Vigor Up")) {
+            SoundEffectPlayer.playSound("src/Music/build-up.wav");
+        }
+
         if (playerAttacking) {
             usedHaymakerPlayer = false;
             if (isChargingPlayer && playerAttacking) {
@@ -130,6 +159,7 @@ public class EncounterScreen extends Screen {
                 usedHaymakerPlayer = true;
                 startAnimation(new Haymaker(), true);
                 enemyHp = Math.max(0, enemyHp - (((80 + damageRoll) + playerAttackBuff) - enemyDefenseBuff));
+                SoundEffectPlayer.playSound("src/Music/swordslash.wav");
                 return "Haymaker hit for " + (((80 + damageRoll) + playerAttackBuff) - enemyDefenseBuff) + " damage!";
             }
             if (playerStunned == true) {
@@ -384,6 +414,20 @@ public class EncounterScreen extends Screen {
         animatingMove = move;
         animatingPlayerIsUser = playerIsUser;
         animationFrame = 0;
+
+        switch (move) {
+            case Bite bite -> bite.resetSound();
+            case Brace brace -> brace.resetSound();
+            case electricBite bite -> bite.resetSound();
+            case Growl growl -> growl.resetSound();
+            case Hawkeye hawkeye -> hawkeye.resetSound();
+            case Haymaker haymaker -> haymaker.resetSound();
+            case Honeycomb honeycomb -> honeycomb.resetSound();
+            case Roar roar -> roar.resetSound();
+            case Scratch scratch -> scratch.resetSound();
+            default -> {
+            }
+        }
     }
 
     private void startChargeAnimation(Move move, boolean playerIsUser) {

@@ -14,11 +14,7 @@ import Battle.Slimeball;
 import Battle.Haymaker;
 import Battle.HighJumpKick;
 import Battle.LockIn;
-
-import java.awt.Color;
 import java.util.ArrayList;
-
-import Engine.GraphicsHandler;
 import Engine.Key;
 import Engine.KeyLocker;
 import Engine.Keyboard;

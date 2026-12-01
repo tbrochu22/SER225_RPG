@@ -1,10 +1,8 @@
 package Maps;
 
-import EnhancedMapTiles.Cookie;
 import EnhancedMapTiles.Deodorant;
 import EnhancedMapTiles.Flower;
 import EnhancedMapTiles.Gift;
-import EnhancedMapTiles.GlassEye;
 import EnhancedMapTiles.House;
 import EnhancedMapTiles.House2;
 import EnhancedMapTiles.House3;
@@ -21,10 +19,8 @@ import NPCs.Mage;
 import NPCs.RoamingEnemy;
 import Scripts.TestMap.ArcherScript;
 import Scripts.TestMap.Boss1Script;
-import Scripts.TestMap.CookieScript;
 import Scripts.TestMap.DeodorantScript;
 import Scripts.TestMap.GiftScript;
-import Scripts.TestMap.GlassEyeScript;
 import Scripts.TestMap.MageScript;
 import Scripts.TestMap.ToyTrainScript;
 import Tilesets.RockyTileset;
@@ -77,15 +73,6 @@ public class RockyPathMap extends Map {
             Tree tree = new Tree(getMapTile(spot[0], spot[1]).getLocation());
             enhancedMapTiles.add(tree);
         }
-
-        GlassEye glassEye = new GlassEye(getMapTile(17, 15).getLocation());
-        glassEye.setInteractScript(new GlassEyeScript());
-        enhancedMapTiles.add(glassEye);
-
-        Cookie cookie = new Cookie(getMapTile(15, 26).getLocation());
-        cookie.setInteractScript(new CookieScript());
-        cookie.setExistenceFlag("move2Unlocked");
-        enhancedMapTiles.add(cookie);
 
         Deodorant deodorant = new Deodorant(getMapTile(29, 29).getLocation());
         deodorant.setInteractScript(new DeodorantScript());

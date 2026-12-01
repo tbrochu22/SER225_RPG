@@ -1,11 +1,20 @@
 package Battle;
+import Music.SoundEffectPlayer;
 import java.awt.*;
+
 public class SacredFlame extends Move {
+
+    private boolean soundPlayed = false; 
+
     public SacredFlame() {
         super("Sacred Flame", 0, 0, 100, 5, "Burn", "Inflicts a burn status on the target, taking damage each turn.");
     }
     @Override
 public void drawAnimation(Graphics2D g, int frame, int userX, int userY, int targetX, int targetY) {
+    if (!soundPlayed) {
+        SoundEffectPlayer.playSound("src/Music/electric-bite.wav");
+        soundPlayed = true;
+    }
     double p = progress(frame);
     setAlpha(g, fadeOut(frame));
     Color[] colors = {new Color(255, 80, 0), new Color(255, 170, 0), new Color(255, 240, 120)};
