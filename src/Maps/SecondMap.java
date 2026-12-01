@@ -68,14 +68,14 @@ public class SecondMap extends Map {
         npcs.add(fisher);
         Villager merchant = new Villager(11, getMapTile(34, 18).getLocation(), "Merchant.png", Direction.LEFT);
         merchant.setInteractScript(new SimpleTextScript(new String[] {
-                "Welcome, welcome! Finest wares this side\nof the dunes!",
-                "...Well, I WOULD sell you something, but that\nred brute down south scared off my camel."
+                "Welcome, welcome! Finest wares this side of the dunes!",
+                "...Well, I WOULD sell you something, but that red brute down south scared off my camel."
         }));
         npcs.add(merchant);
         Villager archaeologist = new Villager(12, getMapTile(27, 13).getLocation(), "Archaeologist.png", Direction.LEFT);
         archaeologist.setInteractScript(new SimpleTextScript(new String[] {
-                "Fascinating... these columns are thousands\nof years old!",
-                "I'd go in the pyramid myself, but I'm more of a\n'look from a safe distance' scholar."
+                "Fascinating... these columns are thousands of years old!",
+                "I'd go in the pyramid myself, but I'm more of a 'look from a safe distance' scholar."
         }));
         npcs.add(archaeologist);
         Critter lizard = new Critter(13, getMapTile(18, 23).getLocation(), "SandLizard.png", 200);

@@ -22,8 +22,8 @@ public class GlassEyeScript extends Script {
         scriptActions.add(new LockPlayerScriptAction());
 
         scriptActions.add(new TextboxScriptAction() {{
-            addText("We Are Watching You!");
-            addText("Does that make you feel uncomfortable?", new String[] { "Yes", "No" });
+            addText("'We Are Watching You!'");
+            addText("'Does that make you feel uncomfortable?'", new String[] { "Yes", "No" });
         }});
 
         scriptActions.add(new ConditionalScriptAction() {{
@@ -36,17 +36,21 @@ public class GlassEyeScript extends Script {
                     }
                 });
                 addScriptAction(new TextboxScriptAction() {{
-                    addText("Really?!");
-                    addText("That makes us happy.");
-                    addText("That you enjoy being watched.");
-                    addText("We can help you watch others too.");
-                    addText("Very intently so that you never miss a shot.");
-                    addText("Brace yourself!");
+                    addText("'Really?!'");
+                    addText("'That makes us happy.'");
+                    addText("'That you enjoy being watched.'");
+                    addText("'We can help you watch others too.'");
+                    addText("'Very intently so that you never miss a shot.'");
+                    addText("'Brace yourself!'");
                     addText("The Eye shines a bright light from its iris...");
                     addText("And you feel a strange power coursing through your body.");
                     addText("You learned "
                             + new LockIn().getName() + "!");
                     addText("Use 'E' to open the menu and equip it!");
+                    addText("'The Gods have blessed you well.'");
+                    addText("'Now go forth and watch the world.'");
+                    addText("'And remember, we are always watching you.'");
+                    addText("'Now. Goodbye.'");
                 }});
                 addScriptAction(new ChangeFlagScriptAction("move8Unlocked", true));
             }});
@@ -59,7 +63,7 @@ public class GlassEyeScript extends Script {
                         return answer == 0;
                     }
                 });
-                addScriptAction(new TextboxScriptAction("You make us uncomfortable."));
+                addScriptAction(new TextboxScriptAction("'You make us uncomfortable.'"));
             }});
         }});
 

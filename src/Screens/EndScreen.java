@@ -36,7 +36,7 @@ public class EndScreen extends Screen {
         "Closer by, the mage appeared at the mouth of the cave.",
         "He had watched the knight pick up every technique along the way.",
         "Remember that concussion? Turns out it wasn't permanent.",
-        "The knight started to remember his past. Slowly.",
+        "The mage had something to tell the knight if they were to return to them.",
         "The nomad and the archaeologist wandered in to see what all the fuss was about.",
         "The kingdom was rebuilt, one house at a time.",
         "And the knight was once again revered as a hero.",

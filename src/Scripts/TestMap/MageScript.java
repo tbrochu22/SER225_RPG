@@ -18,7 +18,7 @@ public class MageScript extends Script {
         scriptActions.add(new NPCFacePlayerScriptAction());
 
         scriptActions.add(new ConditionalScriptAction() {{
-            //Stage 6 - the Mage has been beaten
+            //Stage 7 - the Mage has been beaten
             addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
             addRequirement(new FlagRequirement("hasBeatenMage", true));
             addScriptAction(new TextboxScriptAction() {{
@@ -26,7 +26,7 @@ public class MageScript extends Script {
             addText("The path is yours, traveler.");
             }});
             }});
-            //Stage 5 - every move is unlocked, so the Mage challenges the player
+            //Stage 6 - every move is unlocked, so the Mage challenges the player
             // PlayLevelScreen watches for "mageFightRequested" and starts the fight once this textbox closes
             // (losing just sends the player back to the start, and talking to the Mage again re-offers the fight)
             addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
@@ -39,9 +39,23 @@ public class MageScript extends Script {
             }});
             addScriptAction(new ChangeFlagScriptAction("mageFightRequested", true));
             }});
+            //Stage 5 - Boss 3 defeated, but all moves are not unlocked
+            addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
+            addRequirement(new FlagRequirement("hasBeatenBoss3", true));
+            addRequirement(new FlagRequirement("MageBossUnlocked", false));
+            addScriptAction(new TextboxScriptAction() {{
+            addText("I see you have beated the king of slimes.");
+            addText("Impressive work hero.");
+            addText("I have something to tell you.");
+            addText("But only if you return having learned every technique.");
+            addText("I will be waiting for you here when you are ready.");
+            addText("Go forth and learn all there is to know!");
+            }});
+            }});
             //Stage 4
             addConditionalScriptActionGroup(new ConditionalScriptActionGroup() {{
             addRequirement(new FlagRequirement("killQuestComplete", true));
+            addRequirement(new FlagRequirement("hasBeatenBoss3", false));
             addScriptAction(new TextboxScriptAction("The path is much safer thanks to you."));
             }});
             //Stage 3

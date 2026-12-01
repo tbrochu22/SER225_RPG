@@ -34,6 +34,7 @@ public class ThirdMap extends Map {
 
         GlassEye glassEye = new GlassEye(getMapTile(20, 16).getLocation());
         glassEye.setInteractScript(new GlassEyeScript());
+        glassEye.setExistenceFlag("move8Unlocked");
         enhancedMapTiles.add(glassEye);
 
         return enhancedMapTiles;

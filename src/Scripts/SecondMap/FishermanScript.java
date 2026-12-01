@@ -60,6 +60,8 @@ public class FishermanScript extends Script {
                     addText("Remember, the clue I gave you."); 
                     addText("'Between the clay, a stone must lie.'");
                     addText("'Only then can the jewel be seen with the eye.'");
+                    addText("'If it shall be that you fail.'");
+                    addText("'Exit then return to the shale.'");
                     addText("Now go forth and solve the pyramid's mystery!");
                 }});
             }});
@@ -87,6 +89,8 @@ public class FishermanScript extends Script {
                     addText("I shall read it to you.");
                     addText("'Between the clay, a stone must lie.'");
                     addText("'Only then can the jewel be seen with the eye.'");
+                    addText("'If it shall be that you fail.'");
+                    addText("'Exit then return to the shale.'");
                     addText("Here. It's the key to getting into the pyramid.");
                     addText("Now go forth! Solve the pyramid's mystery!");
                 }});
