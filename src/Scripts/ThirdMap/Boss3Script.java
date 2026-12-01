@@ -24,7 +24,7 @@ public class Boss3Script extends Script {
 
         scriptActions.add(new TextboxScriptAction() {{
             addText("Well well well. Look what we have here...");
-            addText("The weakling has decided to step up to the plate and challenge me!")
+            addText("The weakling has decided to step up to the plate and challenge me!");
             addText("You cannot stand against my power!");
             addText("I will rule this world and devour all who oppose me!");
             addText("Starting with you!");
