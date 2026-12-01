@@ -1182,7 +1182,7 @@ enemyCooldown = 60;
     }
 
     private boolean hasRequiredMovesForThirdMapMiniBoss() {
-        return flagManager.isFlagSet("move3Unlocked");  // Taunt
+        return flagManager.isFlagSet("move3Unlocked") && flagManager.isFlagSet("move8Unlocked");
     }
 
     public boolean isRockyPathMiniBossUnlocked() {
@@ -1204,18 +1204,6 @@ enemyCooldown = 60;
         boolean defeated = flagManager.isFlagSet("miniBossRockyPathDefeated");
         boolean running = playLevelScreenState == PlayLevelScreenState.RUNNING;
         boolean textboxActive = map.getTextbox().isActive();
-
-        String debug =
-                "Hawkeye: " + hawkeye
-                + " | HighJumpKick: " + highJumpKick
-                + " | Defeated: " + defeated
-                + " | Running: " + running
-                + " | Textbox Active: " + textboxActive;
-
-        if (!debug.equals(lastMiniBossDebug)) {
-            System.out.println(debug);
-            lastMiniBossDebug = debug;
-        }
 
         if (map == rockyPathMap && hawkeye && highJumpKick && !defeated && running && !textboxActive) {
 
@@ -1248,17 +1236,12 @@ enemyCooldown = 60;
 
     private void checkForThirdMapMiniBoss() {
 
-        boolean taunt = flagManager.isFlagSet("move3Unlocked");
-        //boolean sacredFlame = flagManager.isFlagSet("move4Unlocked");
-
         boolean defeated = flagManager.isFlagSet("miniBossThirdMapDefeated");
-
         boolean running = playLevelScreenState == PlayLevelScreenState.RUNNING;
         boolean textboxActive = map.getTextbox().isActive();
 
         if (map == thirdMap
-                && taunt
-                //&& sacredFlame
+                && hasRequiredMovesForThirdMapMiniBoss()   // Taunt (move3) AND Lock In (move8)
                 && !defeated
                 && running
                 && !textboxActive) {
@@ -1266,9 +1249,7 @@ enemyCooldown = 60;
             System.out.println("THIRD MAP MINI-BOSS STARTING!");
 
             currentBoss = 7;
-
             startBossFight(thirdMapMiniBossScreen);
-
             MusicPlayer.playMusic("src/music/battle-music.wav");
         }
     }
