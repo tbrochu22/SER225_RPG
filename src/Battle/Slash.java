@@ -1,5 +1,6 @@
 package Battle;
 import java.awt.*;
+
 public class Slash extends Move {
     public Slash() {
         //15 uses

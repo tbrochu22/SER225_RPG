@@ -1,21 +1,20 @@
 package Maps;
 
+import EnhancedMapTiles.GlassEye;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.NPC;
 import Level.Trigger;
-import Tilesets.VolcanoTileset;
-import Utils.Point;
-
-import java.util.ArrayList;
-import NPCs.RoamingEnemy;
-import Screens.BossScreen;
 import NPCs.Critter;
+import NPCs.Imp;
+import NPCs.RoamingEnemy;
 import NPCs.Villager;
 import Scripts.SimpleTextScript;
-import Utils.Direction;
-import NPCs.Imp;
+import Scripts.TestMap.GlassEyeScript;
 import Scripts.ThirdMap.ImpScript;
+import Tilesets.VolcanoTileset;
+import Utils.Direction;
+import java.util.ArrayList;
 
 // The volcano area, reached through the exit that opens in the desert (SecondMap) after Boss2 is beaten.
 // Same size as the desert (40x30). The volcano sits on the left side, a lava river runs from its base to the bottom-right corner,
@@ -31,7 +30,13 @@ public class ThirdMap extends Map {
 
     @Override
     public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
-        return new ArrayList<>();
+        ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
+
+        GlassEye glassEye = new GlassEye(getMapTile(20, 16).getLocation());
+        glassEye.setInteractScript(new GlassEyeScript());
+        enhancedMapTiles.add(glassEye);
+
+        return enhancedMapTiles;
     }
 
     @Override

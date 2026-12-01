@@ -1,5 +1,6 @@
 package Battle;
 import java.awt.*;
+
 public class BlindingLight extends Move {
     public BlindingLight() {
         //10 uses

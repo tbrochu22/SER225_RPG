@@ -1,11 +1,20 @@
 package Battle;
+import Music.SoundEffectPlayer;
 import java.awt.*;
+
 public class Honeycomb extends Move{
+
+    private boolean soundPlayed = false;
+
     public Honeycomb(){
         super("Honeycomb", 40, 5, 95, 999, "Defense Boost Attack", "40 base power with 95% accuracy. Also raises user's defense.");
     }
     @Override
 public void drawAnimation(Graphics2D g, int frame, int userX, int userY, int targetX, int targetY) {
+    if (!soundPlayed) {
+        SoundEffectPlayer.playSound("src/Music/electric-impact.wav");
+        soundPlayed = true;
+    }
     double p = Math.min(1, progress(frame) / 0.4);   // hexagons fly during the first 40%
     setAlpha(g, fadeOut(frame));
     for (int i = 0; i < 3; i++) {
@@ -32,5 +41,9 @@ private void fillHexagon(Graphics2D g, int x, int y, int r, Color color) {
     g.setColor(new Color(150, 90, 0));
     g.setStroke(new BasicStroke(2));
     g.drawPolygon(xs, ys, 6);
+}
+
+public void resetSound() {
+    soundPlayed = false;
 }
 }

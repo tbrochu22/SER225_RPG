@@ -1,11 +1,19 @@
 package Battle;
+import Music.SoundEffectPlayer;
 import java.awt.*;
 public class Slimeball extends Move{
+
+    private boolean soundPlayed = false;
+    
     public Slimeball(){
         super("Slimeball", 30, 5, 90, 10, "Atk Lower Attack", "30 base power with 90% accuracy. Also lowers enemy's attack by 5.");
     }
     @Override
 public void drawAnimation(Graphics2D g, int frame, int userX, int userY, int targetX, int targetY) {
+    if (!soundPlayed) {
+        SoundEffectPlayer.playSound("src/Music/electric-bite.wav");
+        soundPlayed = true;
+    }
     double p = progress(frame);
     Color slime = new Color(90, 220, 70);
     if (p < 0.4) {
@@ -27,5 +35,9 @@ public void drawAnimation(Graphics2D g, int frame, int userX, int userY, int tar
             g.fillOval((int) (targetX + Math.cos(a) * d) - 8, (int) (targetY + Math.sin(a) * d) - 8, 16, 16);
         }
     }
+}
+
+public void resetSound() {
+    soundPlayed = false;
 }
 }

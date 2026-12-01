@@ -1,15 +1,25 @@
 package Battle;
+import Music.SoundEffectPlayer;
 import java.awt.*;
 
 // Reward for the Mage's quest (defeat 3 roaming enemies).
 // Hits hard, but if it misses the user crashes and takes "effect" damage instead.
 public class HighJumpKick extends Move {
+
+    private boolean soundPlayed = false;
+
     public HighJumpKick() {
         super("High Jump Kick", 70, 15, 80, 3, "Crash Attack",
                 "70 base power with 80% accuracy. If it misses, you crash and take 15 damage.");
     }
         @Override
     public void drawAnimation(Graphics2D g, int frame, int userX, int userY, int targetX, int targetY) {
+
+        if (!soundPlayed) {
+            SoundEffectPlayer.playSound("src/Music/electric-bite.wav");
+            soundPlayed = true;
+        }
+
         double p = progress(frame);
 
         // 0% -> 30%: a boot flies from the user to the target in a high arc
@@ -36,5 +46,9 @@ public class HighJumpKick extends Move {
         g.fillRoundRect(x - 14, y + 2, 42, 18, 12, 12);  // foot
         g.setColor(new Color(60, 35, 20));
         g.fillRect(x - 14, y + 16, 42, 5);               // sole
+    }
+
+    public void resetSound() {
+        soundPlayed = false;
     }
 }

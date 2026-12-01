@@ -8,7 +8,7 @@ public class MusicPlayer {
     private static Clip clip;
 
     // Controls the music volume
-    private static float musicVolume = -40.0f;
+    private static float musicVolume = -30.0f;
 
     public static void playMusic(String musicLocation) {
         stopMusic();

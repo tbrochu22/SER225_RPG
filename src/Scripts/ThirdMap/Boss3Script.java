@@ -1,7 +1,5 @@
 package Scripts.ThirdMap;
 
-import java.util.ArrayList;
-
 import Level.GameListener;
 import Level.Script;
 import Level.ScriptState;
@@ -10,6 +8,7 @@ import ScriptActions.NPCFacePlayerScriptAction;
 import ScriptActions.ScriptAction;
 import ScriptActions.TextboxScriptAction;
 import ScriptActions.UnlockPlayerScriptAction;
+import java.util.ArrayList;
 
 // script for talking to the third boss (the red octopus at the end of the desert path)
 // ends by signaling to the play level screen that it's time to cut away to the boss fight

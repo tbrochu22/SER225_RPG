@@ -1,25 +1,26 @@
 package Screens;
 
-import Battle.CureWounds;
 import Battle.Bite;
 import Battle.Brace;
+import Battle.CureWounds;
 import Battle.Growl;
 import Battle.Hawkeye;
 import Battle.Haymaker;
 import Battle.HighJumpKick;
 import Battle.Honeycomb;
-import Battle.Move;
 import Battle.LockIn;
+import Battle.Move;
+import Battle.OmniChant;
 import Battle.Roar;
 import Battle.SacredFlame;
 import Battle.Scratch;
+import Battle.Slash;
 import Battle.Slimeball;
 import Battle.Taunt;
 import Battle.VampBite;
 import Battle.VigorUp;
-import Battle.electricBite;
-import Battle.OmniChant;
 import Battle.Worldfire;
+import Battle.electricBite;
 import Engine.GraphicsHandler;
 import Engine.Screen;
 import EnhancedMapTiles.Rflower;
@@ -37,11 +38,10 @@ import NPCs.RoamingEnemy;
 import Players.Knight;
 import Utils.Direction;
 import Utils.Point;
-import java.util.ArrayList;
-import java.util.Random;
-import Battle.Slash;
 import java.awt.Color;
 import java.awt.Font;
+import java.util.ArrayList;
+import java.util.Random;
 
 public class PlayLevelScreen extends Screen implements GameListener {
     protected ScreenCoordinator screenCoordinator;
@@ -56,7 +56,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
     protected java.util.Random random;
     protected Utils.Point lastTile;
     protected ArrayList<Rflower> flowers;
-    protected BossScreen sparkWolfScreen, clawBearScreen, shadowBatScreen, slimeBossScreen,slimeBossScreen2,slimeBossScreen3,mageBossScreen;
+    protected BossScreen sparkWolfScreen, clawBearScreen, shadowBatScreen, slimeBossScreen,slimeBossScreen2,slimeBossScreen3,mageBossScreen, rockyPathMiniBossScreen;
     protected int boss1hp = 150;
     protected int boss1attack = 15;
     protected int boss1exp = 60;
@@ -89,6 +89,10 @@ public class PlayLevelScreen extends Screen implements GameListener {
     private static final int RACE_START_Y = 3;
     private static final int IMP_FINISH_X = 5;
     private static final int IMP_FINISH_Y = 27;
+    private String lastMiniBossDebug = "";
+    private BossScreen secondMapMiniBossScreen;
+    private boolean miniBossSecondMapDefeated = false;
+    private BossScreen thirdMapMiniBossScreen;
 
     // each map is only built once and then reused, so going back to a map keeps its state
     // (flowers already touched, items already picked up, boulders already cleared, etc.)
@@ -121,6 +125,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
         return map;
     }
 
+    @Override
     public void initialize() {
         // setup state
         flagManager = new FlagManager();
@@ -149,6 +154,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
         flagManager.addFlag("killQuestStarted", false);
         flagManager.addFlag("killQuestReady", false);
         flagManager.addFlag("killQuestComplete", false);
+        flagManager.addFlag("miniBossRockyPathDefeated", false);
+        flagManager.addFlag("miniBossSecondMapDefeated", false);
+        flagManager.addFlag("miniBossThirdMapDefeated", false);
         roamingEnemiesDefeated = 0;
 
         // mage boss: MageBossUnlocked is set once all 9 moves are collected, the Mage's script sets mageFightRequested to start the fight
@@ -243,6 +251,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
         desertCobraScreen = new BossScreen(this, "Desert Cobra", "DesertCobra.png", new Move[] {new Growl(), new VigorUp(), new Slash(), new Taunt()}, 175, 18, 140);
         magmaGolemScreen = new BossScreen(this, "Magma Golem", "MagmaGolem.png", new Move[] {new SacredFlame(), new VampBite(), new VigorUp(), new Haymaker()}, 300, 25, 225);
         emberHawkScreen = new BossScreen(this, "Ember Hawk", "EmberHawk.png", new Move[] {new SacredFlame(), new Growl(), new Hawkeye(), new Slash()}, 250, 20, 175);
+        rockyPathMiniBossScreen = new BossScreen(this, "Stone Guardian", "StoneGuardian.png", new Move[] {new Haymaker(), new Brace(), new Scratch(), new Roar()}, 180, 16, 150);
+        secondMapMiniBossScreen = new BossScreen(this, "Desert Guardian", "DesertGuardian.png", new Move[] {new Haymaker(), new Brace(), new Bite(), new Scratch()}, 180, 16, 150);
+        thirdMapMiniBossScreen = new BossScreen(this, "Third Map Guardian", "LavaGuardian.png", new Move[] {new Haymaker(), new Brace(), new Bite(), new Scratch()}, 200, 20, 200);
         randomBosses = new BossScreen[] { sparkWolfScreen, clawBearScreen, shadowBatScreen };
         desertBosses = new BossScreen[] { sandScorpionScreen, desertCobraScreen };
         lastTile = map.getTileIndexByPosition(player.getX(), player.getY());
@@ -262,6 +273,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
                 updateImpRace();
                 countUnlockedMoves();   // sets MageBossUnlocked as soon as every move is collected, on any map
                 checkForMageFight();
+                checkForRockyPathMiniBoss();
+                checkForSecondMapMiniBoss();
+                checkForThirdMapMiniBoss();
                 checkForRoamingEnemyContact();
             if (playLevelScreenState == PlayLevelScreenState.RUNNING) {
                 encounterChance();
@@ -291,6 +305,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
     private void checkForRoamingEnemyContact() {
     // don't start a fight in the middle of a conversation
+    if (playLevelScreenState != PlayLevelScreenState.RUNNING) {
+        return;
+    }
     if (enemyCooldown > 0) {
         enemyCooldown--;
         return;
@@ -425,9 +442,60 @@ public class PlayLevelScreen extends Screen implements GameListener {
                 onBoss3Defeated();
             }else if (currentBoss == 4) {
                 onMageDefeated();
+            }else if (currentBoss == 5) {
+                onRockyPathMiniBossDefeated();
+            }else if (currentBoss == 6) {
+                onSecondMapMiniBossDefeated();
+            }else if (currentBoss == 7) {
+                onThirdMapMiniBossDefeated();
             }
+            
         }
         returnFromEncounter(playerLost);
+    }
+
+    public void onRockyPathMiniBossDefeated() {
+        if (!flagManager.isFlagSet("miniBossRockyPathDefeated")) {
+
+            flagManager.setFlag("miniBossRockyPathDefeated");
+
+            map.getTextbox().addText("The Stone Guardian has been defeated!");
+            map.getTextbox().addText("You have conquered the Rocky Path!");
+            map.getTextbox().addText("You earned 150 EXP!");
+
+            map.getTextbox().setIsActive(true);
+            player.lock();
+        }
+    }
+
+    private void onSecondMapMiniBossDefeated() {
+        if (!flagManager.isFlagSet("miniBossSecondMapDefeated")) {
+
+            flagManager.setFlag("miniBossSecondMapDefeated");
+
+            map.getTextbox().addText("The Desert Guardian has been defeated!");
+            map.getTextbox().addText("You have conquered the Second Map!");
+            map.getTextbox().addText("You earned 150 EXP!");
+
+            map.getTextbox().setIsActive(true);
+            player.lock();
+        }
+    }
+
+    private void onThirdMapMiniBossDefeated() {
+
+        if (!flagManager.isFlagSet("miniBossThirdMapDefeated")) {
+
+            flagManager.setFlag("miniBossThirdMapDefeated");
+
+            map.getTextbox().addText("The Lava Guardian has been defeated!");
+            map.getTextbox().addText("You have conquered the Third Map!");
+            map.getTextbox().addText("You earned 200 EXP!");
+
+            map.getTextbox().setIsActive(true);
+
+            player.lock();
+        }
     }
 
     public void endCutaway() {
@@ -714,19 +782,24 @@ public class PlayLevelScreen extends Screen implements GameListener {
 
     // how many of the player's moves have been unlocked so far (the moves that start unlocked don't count)
     public int countUnlockedMoves() {
-        String[] moveFlags = {"move1Unlocked", "move2Unlocked", "move3Unlocked", "move4Unlocked",
-                "move5Unlocked", "move6Unlocked", "move7Unlocked", "move8Unlocked", "omniChantUnlocked"};
+        String[] moveFlags = {
+                "move1Unlocked", "move2Unlocked", "move3Unlocked",
+                "move4Unlocked", "move5Unlocked", "move6Unlocked",
+                "move7Unlocked", "move8Unlocked", "omniChantUnlocked"
+        };
+
         int count = 0;
+
         for (String flag : moveFlags) {
             if (flagManager.isFlagSet(flag)) {
                 count++;
             }
         }
+
         if (count == 9) {
-            // all moves unlocked, allows player to fight wizard boss
-            // Implement
             flagManager.setFlag("MageBossUnlocked");
         }
+
         return count;
     }
 
@@ -939,6 +1012,9 @@ enemyCooldown = 60;
     }
     public void encounterChance(){
         //essentially this chunk checks if the spot the player is now is different from the last time lastTile was saved
+        if (playLevelScreenState != PlayLevelScreenState.RUNNING) {
+            return;
+        }
         Point currentTile = map.getTileIndexByPosition(player.getX(), player.getY());
         for(Rflower flower: flowers){
             Point flowerTile = map.getTileIndexByPosition(flower.getX(), flower.getY());
@@ -979,6 +1055,9 @@ enemyCooldown = 60;
         }
         else if (map == secondMap) {
             MusicPlayer.playMusic("src/music/mfcc-game-game-music-603130.wav");
+        }
+        else if (map == thirdMap) {
+            MusicPlayer.playMusic("src/music/intense.wav");
         }
     }
         // ---------------- imp race (Taunt side quest) ----------------
@@ -1090,5 +1169,107 @@ enemyCooldown = 60;
         int boxX = (Engine.Config.GAME_WINDOW_WIDTH - boxWidth) / 2;
         graphicsHandler.drawFilledRectangleWithBorder(boxX, 10, boxWidth, 46, new Color(30, 20, 20), new Color(200, 80, 40), 3);
         graphicsHandler.drawStringWithOutline(text, boxX + 22, 44, new Font("Arial", Font.BOLD, 26), textColor, Color.black, 2f);
+    }
+
+    private boolean hasRequiredMovesForRockyPathMiniBoss() {
+        return flagManager.isFlagSet("move1Unlocked")  // Hawkeye
+                && flagManager.isFlagSet("move7Unlocked"); // HighJumpKick
+    }
+
+    private boolean hasRequiredMovesForSecondMapMiniBoss() {
+        return flagManager.isFlagSet("move2Unlocked")  // Brace
+                && flagManager.isFlagSet("move6Unlocked"); // Haymaker
+    }
+
+    private boolean hasRequiredMovesForThirdMapMiniBoss() {
+        return flagManager.isFlagSet("move3Unlocked");  // Taunt
+    }
+
+    public boolean isRockyPathMiniBossUnlocked() {
+        return hasRequiredMovesForRockyPathMiniBoss() && !flagManager.isFlagSet("miniBossRockyPathDefeated");
+    }
+
+    public boolean isSecondMapMiniBossUnlocked() {
+        return hasRequiredMovesForSecondMapMiniBoss() && !flagManager.isFlagSet("miniBossSecondMapDefeated");
+    }
+
+    public boolean isThirdMapMiniBossUnlocked() {
+        return hasRequiredMovesForThirdMapMiniBoss() && !flagManager.isFlagSet("miniBossThirdMapDefeated");
+    }
+
+    private void checkForRockyPathMiniBoss() {
+
+        boolean hawkeye = flagManager.isFlagSet("move1Unlocked");
+        boolean highJumpKick = flagManager.isFlagSet("move7Unlocked");
+        boolean defeated = flagManager.isFlagSet("miniBossRockyPathDefeated");
+        boolean running = playLevelScreenState == PlayLevelScreenState.RUNNING;
+        boolean textboxActive = map.getTextbox().isActive();
+
+        String debug =
+                "Hawkeye: " + hawkeye
+                + " | HighJumpKick: " + highJumpKick
+                + " | Defeated: " + defeated
+                + " | Running: " + running
+                + " | Textbox Active: " + textboxActive;
+
+        if (!debug.equals(lastMiniBossDebug)) {
+            System.out.println(debug);
+            lastMiniBossDebug = debug;
+        }
+
+        if (map == rockyPathMap && hawkeye && highJumpKick && !defeated && running && !textboxActive) {
+
+            System.out.println("STONE GUARDIAN STARTING!");
+
+            currentBoss = 5;
+            startBossFight(rockyPathMiniBossScreen);
+            MusicPlayer.playMusic("src/music/battle-music.wav");
+        }
+    }
+
+    private void checkForSecondMapMiniBoss() {
+
+        boolean brace = flagManager.isFlagSet("move2Unlocked");
+        boolean haymaker = flagManager.isFlagSet("move6Unlocked");
+
+        boolean defeated = flagManager.isFlagSet("miniBossSecondMapDefeated");
+        boolean running = playLevelScreenState == PlayLevelScreenState.RUNNING;
+        boolean textboxActive = map.getTextbox().isActive();
+
+        if (map == secondMap && brace && haymaker && !defeated && running && !textboxActive) {
+
+            System.out.println("DESERT GUARDIAN STARTING!");
+
+            currentBoss = 6;
+            startBossFight(secondMapMiniBossScreen);
+            MusicPlayer.playMusic("src/music/battle-music.wav");
+        }
+    }
+
+    private void checkForThirdMapMiniBoss() {
+
+        boolean taunt = flagManager.isFlagSet("move3Unlocked");
+        //boolean sacredFlame = flagManager.isFlagSet("move4Unlocked");
+
+        boolean defeated = flagManager.isFlagSet("miniBossThirdMapDefeated");
+
+        boolean running = playLevelScreenState == PlayLevelScreenState.RUNNING;
+        boolean textboxActive = map.getTextbox().isActive();
+
+        if (map == thirdMap
+                && taunt
+                //&& sacredFlame
+                && !defeated
+                && running
+                && !textboxActive) {
+
+            System.out.println("THIRD MAP MINI-BOSS STARTING!");
+
+            currentBoss = 7;
+
+            startBossFight(thirdMapMiniBossScreen);
+
+            MusicPlayer.playMusic("src/music/battle-music.wav");
+        }
     }
 }

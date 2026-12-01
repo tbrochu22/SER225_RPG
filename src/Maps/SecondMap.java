@@ -1,24 +1,26 @@
 package Maps;
 
+import EnhancedMapTiles.Cookie;
+import EnhancedMapTiles.DesertHouse1;
+import EnhancedMapTiles.DesertHouse2;
+import EnhancedMapTiles.DesertHouse3;
 import Level.EnhancedMapTile;
 import Level.Map;
 import Level.NPC;
 import Level.Trigger;
 import NPCs.Boss2;
-import NPCs.Nomad;
-import Scripts.SecondMap.Boss2Script;
-import Scripts.SecondMap.NomadScript;
-import Scripts.SecondMap.FishermanScript;
-import Tilesets.DesertTileset;
-import java.util.ArrayList;
-import NPCs.RoamingEnemy;
-import EnhancedMapTiles.DesertHouse1;
-import EnhancedMapTiles.DesertHouse2;
-import EnhancedMapTiles.DesertHouse3;
 import NPCs.Critter;
+import NPCs.Nomad;
+import NPCs.RoamingEnemy;
 import NPCs.Villager;
+import Scripts.SecondMap.Boss2Script;
+import Scripts.SecondMap.FishermanScript;
+import Scripts.SecondMap.NomadScript;
 import Scripts.SimpleTextScript;
+import Scripts.TestMap.CookieScript;
+import Tilesets.DesertTileset;
 import Utils.Direction;
+import java.util.ArrayList;
 
 // The map the player is transported to after beating Boss1 and walking off the end of the rocky path.
 // The path runs from the start (top) down the left side of the pyramid (middle right), branches right to its doorway, then heads to Boss2 (bottom left).
@@ -35,6 +37,12 @@ public class SecondMap extends Map {
     @Override
     public ArrayList<EnhancedMapTile> loadEnhancedMapTiles() {
         ArrayList<EnhancedMapTile> enhancedMapTiles = new ArrayList<>();
+
+        Cookie cookie = new Cookie(getMapTile(15, 18).getLocation());
+        cookie.setInteractScript(new CookieScript());
+        cookie.setExistenceFlag("move2Unlocked");
+        enhancedMapTiles.add(cookie);
+
         enhancedMapTiles.add(new DesertHouse1(getMapTile(12, 2).getLocation()));
         enhancedMapTiles.add(new DesertHouse2(getMapTile(14, 9).getLocation()));
         enhancedMapTiles.add(new DesertHouse3(getMapTile(34, 22).getLocation()));
