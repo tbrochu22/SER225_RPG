@@ -29,10 +29,11 @@ public class GamePanel extends JPanel {
 	private boolean showFPS = false;
 	private int currentFPS;
 	private boolean doPaint = true;
+	private final Object frameLock = new Object();
 	private BufferedImage gameBuffer = new BufferedImage(
 		Config.GAME_WINDOW_WIDTH,
 		Config.GAME_WINDOW_HEIGHT,
-		BufferedImage.TYPE_INT_ARGB
+		BufferedImage.TYPE_INT_RGB
 	);
 
 	// The JPanel and various important class instances are setup here
@@ -93,13 +94,15 @@ public class GamePanel extends JPanel {
 	}
 
 	public void update() {
-		updatePauseState();
-		updateShowFPSState();
+    synchronized (frameLock) {
+        updatePauseState();
+        updateShowFPSState();
 
-		if (!isGamePaused) {
-			screenManager.update();
-		}
-	}
+        if (!isGamePaused) {
+            screenManager.update();
+        }
+    }
+}
 
 	private void updatePauseState() {
 		if (Keyboard.isKeyDown(pauseKey) && !keyLocker.isKeyLocked(pauseKey)) {
@@ -161,10 +164,11 @@ public class GamePanel extends JPanel {
 		);
 
 		graphicsHandler.setGraphics(bufferGraphics);
-		draw();
+		synchronized (frameLock) {
+    		draw();
+		}
 
 		bufferGraphics.dispose();
-
 		// Fit the game image to the panel without changing its aspect ratio.
 		Graphics2D screenGraphics = (Graphics2D) g.create();
 
@@ -194,6 +198,7 @@ public class GamePanel extends JPanel {
 		);
 
 		screenGraphics.dispose();
+		Toolkit.getDefaultToolkit().sync();
 	}
 
 }

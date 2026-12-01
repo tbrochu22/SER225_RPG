@@ -257,21 +257,22 @@ public class GameObject extends AnimatedSprite {
 
 	// gets x location taking into account map camera position
 	public float getCalibratedXLocation() {
-		if (map != null) {
-			return Math.round(x) - map.getCamera().getX();
-		} else {
-			return Math.round(getX());
-		}
+    if (map != null) {
+        return Math.round(x) - Math.round(map.getCamera().getX());
+    } else {
+        return Math.round(getX());
+    }
 	}
 
-	// gets y location taking into account map camera position
-	public float getCalibratedYLocation() {
-		if (map != null) {
-			return Math.round(y) - map.getCamera().getY();
-		} else {
-			return Math.round(getY());
-		}
-	}
+
+	// gets y location taking into account map camera position\
+public float getCalibratedYLocation() {
+    if (map != null) {
+        return Math.round(y) - Math.round(map.getCamera().getY());
+    } else {
+        return Math.round(getY());
+    }
+}
 
 	// gets bounds taking into account map camera position
 	public Rectangle getCalibratedBounds() {
