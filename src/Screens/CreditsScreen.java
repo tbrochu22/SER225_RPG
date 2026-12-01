@@ -28,8 +28,7 @@ public class CreditsScreen extends Screen {
         background.setAdjustCamera(false);
         creditsLabel = new SpriteFont("Credits", 15, 7, "Times New Roman", 30, Color.white);
         createdByLabel = new SpriteFont[] {
-            new SpriteFont("Created by Alex Thimineur", 130, 121, "Times New Roman", 20, Color.white),
-            new SpriteFont("Edited by:", 130, 150, "Times New Roman", 20, Color.white),
+            new SpriteFont("Created by:", 130, 150, "Times New Roman", 20, Color.white),
             new SpriteFont("Jared Solomon", 130, 180, "Times New Roman", 20, Color.white),
             new SpriteFont("Jacob Fowler", 130, 210, "Times New Roman", 20, Color.white),
             new SpriteFont("Michael Murphy", 130, 240, "Times New Roman", 20, Color.white),
