@@ -2,6 +2,7 @@ package Screens;
 
 import Battle.Bite;
 import Battle.Brace;
+import Battle.BlindingLight;
 import Battle.CureWounds;
 import Battle.Growl;
 import Battle.Hawkeye;
@@ -63,7 +64,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
     protected int boss2hp = 230;
     protected int boss2attack = 22;
     protected int boss2exp = 100;
-    protected int boss3hp = 300;
+    protected int boss3hp = 350;
     protected int boss3attack = 30;
     protected int boss3exp = 150;
     protected int boss4hp = 400;
@@ -227,14 +228,14 @@ public class PlayLevelScreen extends Screen implements GameListener {
             boss2exp += boss2exp * 2;
         }
          if (player.getLevel() < 12) {
-            boss3hp += boss3hp / 3;
-            boss3attack += boss3attack / 3;
+            boss3hp += boss3hp;
+            boss3attack += boss3attack;
             boss3exp += boss3exp * 3;
         }
 
         if (player.getLevel() < 18) {
-            boss4hp += boss4hp / 3;
-            boss4attack += boss4attack / 3;
+            boss4hp += boss4hp;
+            boss4attack += boss4attack;
             boss4exp += boss4exp * 2;
         }
 
@@ -243,7 +244,7 @@ public class PlayLevelScreen extends Screen implements GameListener {
         shadowBatScreen = new BossScreen(this, "ShadowBat", "ShadowBat.png", new Move[] {new VampBite(), new Roar(), new Bite(), new Scratch()}, 80, 10, 30);
         slimeBossScreen = new BossScreen(this, "Slimeboss", "Boss1.png", new Move[] {new Slimeball(), new Growl(), new VampBite(), new Scratch()}, boss1hp, boss1attack, boss1exp);
         slimeBossScreen2 = new BossScreen(this, "Raging Slime", "Boss2.png", new Move[] {new Haymaker(), new Roar(), new VampBite(), new Slimeball()}, boss2hp, boss2attack, boss2exp);
-        mageBossScreen = new BossScreen(this, "Mage", "Mage.png", new Move[] {new Worldfire(), new Haymaker(), new OmniChant(), new VampBite()}, boss4hp, boss4attack, boss4exp);
+        mageBossScreen = new BossScreen(this, "Mage", "Mage.png", new Move[] {new Worldfire(), new BlindingLight(), new OmniChant(), new VampBite()}, boss4hp, boss4attack, boss4exp);
         // final boss: moves from the earlier bosses (Slimeball from Boss1, Haymaker from Boss2) + CureWounds,
         // and OmniChant as the placeholder for the new move (swap in the real one when it's made)
         slimeBossScreen3 = new BossScreen(this, "King Slime", "Boss3.png", new Move[] {new Slimeball(), new Haymaker(), new OmniChant(), new CureWounds()}, boss3hp, boss3attack, boss3exp);
@@ -251,9 +252,9 @@ public class PlayLevelScreen extends Screen implements GameListener {
         desertCobraScreen = new BossScreen(this, "Desert Cobra", "DesertCobra.png", new Move[] {new Growl(), new VigorUp(), new Slash(), new Taunt()}, 175, 18, 140);
         magmaGolemScreen = new BossScreen(this, "Magma Golem", "MagmaGolem.png", new Move[] {new SacredFlame(), new VampBite(), new VigorUp(), new Haymaker()}, 300, 25, 225);
         emberHawkScreen = new BossScreen(this, "Ember Hawk", "EmberHawk.png", new Move[] {new SacredFlame(), new Growl(), new Hawkeye(), new Slash()}, 250, 20, 175);
-        rockyPathMiniBossScreen = new BossScreen(this, "Stone Guardian", "StoneGuardian.png", new Move[] {new Haymaker(), new Brace(), new Scratch(), new Roar()}, 180, 16, 150);
-        secondMapMiniBossScreen = new BossScreen(this, "Desert Guardian", "DesertGuardian.png", new Move[] {new Haymaker(), new Brace(), new Bite(), new Scratch()}, 180, 16, 150);
-        thirdMapMiniBossScreen = new BossScreen(this, "Third Map Guardian", "LavaGuardian.png", new Move[] {new Haymaker(), new Brace(), new Bite(), new Scratch()}, 200, 20, 200);
+        rockyPathMiniBossScreen = new BossScreen(this, "Stone Guardian", "StoneGuardian.png", new Move[] {new Haymaker(), new Brace(), new BlindingLight(), new Roar()}, 135, 13, 75);
+        secondMapMiniBossScreen = new BossScreen(this, "Desert Guardian", "DesertGuardian.png", new Move[] {new Haymaker(), new Brace(), new SacredFlame(), new Slimeball()}, 200, 17, 150);
+        thirdMapMiniBossScreen = new BossScreen(this, "Third Map Guardian", "LavaGuardian.png", new Move[] {new Haymaker(), new Brace(), new VampBite(), new Taunt()}, 315, 25, 275);
         randomBosses = new BossScreen[] { sparkWolfScreen, clawBearScreen, shadowBatScreen };
         desertBosses = new BossScreen[] { sandScorpionScreen, desertCobraScreen };
         lastTile = map.getTileIndexByPosition(player.getX(), player.getY());
