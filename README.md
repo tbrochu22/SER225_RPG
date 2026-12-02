@@ -14,8 +14,4 @@ The main method for the game is in the `Game` package > `Game.java` file.<br>
 
 ## Credits
 **Team Name:** Empire
-**Team Members:**
-Jared Solomon,
-Tyler Brochu,
-Jacob Fowler, and
-Michael Murphy
+**Team Members:** Jared Solomon, Tyler Brochu, Jacob Fowler, and Michael Murphy
