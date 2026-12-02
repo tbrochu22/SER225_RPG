@@ -13,9 +13,9 @@ I recommend using a tool such as Visual Studio Code or IntelliJ to run this game
 The main method for the game is in the `Game` package > `Game.java` file.<br>
 
 ## Credits
-**Empire**: Programmed the game, made the art.
-Team Members:
-Jared Solomon
-Tyler Brochu
-Jacob Fowler
+**Team Name:** Empire
+**Team Members:**
+Jared Solomon,
+Tyler Brochu,
+Jacob Fowler, and
 Michael Murphy
